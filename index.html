@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cool Minigame! // Made with faith</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-pink: #ff74a4;
+            --soft-pink: #ffb7c5;
+            --neon-gold: #ffd700;
+            --sun-yellow: #ffcc00;
+            --lavender: #e0c3fc;
+            --bg-dark: #1a0f16;
+            --glass: rgba(255, 182, 193, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text: #fff0f5;
+            --hazard: #ff4b4b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; touch-action: none; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #2d1b24 0%, #1a0f16 100%);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden;
+            color: var(--text);
+        }
+
+        #start-menu, #loading-screen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        #loading-screen {
+            z-index: 3001;
+            display: none;
+            background: radial-gradient(circle, #2d1b24 0%, #1a0f16 100%);
+        }
+
+        .menu-card {
+            background: var(--glass);
+            padding: 50px;
+            border-radius: 40px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 50px rgba(255, 116, 164, 0.1);
+        }
+
+        .os-title {
+            font-size: 3.5rem;
+            letter-spacing: 8px;
+            color: var(--neon-pink);
+            text-shadow: 0 0 20px var(--neon-pink);
+            margin-bottom: 5px;
+        }
+
+        .os-subtitle {
+            font-family: 'JetBrains Mono';
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            opacity: 0.6;
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            background: transparent;
+            border: 1px solid var(--neon-pink);
+            color: var(--neon-pink);
+            padding: 15px 50px;
+            font-family: 'JetBrains Mono';
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn:hover {
+            background: var(--neon-pink);
+            color: white;
+            box-shadow: 0 0 30px var(--neon-pink);
+            transform: scale(1.05);
+        }
+
+        .loader-heart {
+            font-size: 50px;
+            color: var(--neon-pink);
+            animation: pulse 1.5s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 5px var(--neon-pink)); }
+            50% { transform: scale(1.3); filter: drop-shadow(0 0 25px var(--neon-pink)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 5px var(--neon-pink)); }
+        }
+
+        .loading-bar-container {
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--neon-pink);
+            transition: width 0.1s linear;
+        }
+
+        .bg-hearts {
+            position: absolute; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+        }
+
+        #game-layout {
+            display: flex; gap: 20px;
+            max-width: 1200px; width: 95%;
+            z-index: 10;
+            opacity: 0; 
+            transition: opacity 1s ease;
+        }
+
+        #main-wrapper {
+            flex: 2; padding: 30px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            display: flex; flex-direction: column;
+            box-shadow: 0 0 50px rgba(255, 116, 164, 0.15);
+        }
+
+        .xp-wrapper { margin-bottom: 25px; }
+        .xp-label-row {
+            display: flex; justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px; color: var(--soft-pink);
+            text-transform: uppercase; margin-bottom: 8px; letter-spacing: 2px;
+        }
+        .xp-container {
+            width: 100%; height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px; overflow: hidden;
+        }
+        #xp-fill {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, var(--neon-pink), var(--lavender));
+            box-shadow: 0 0 15px var(--neon-pink);
+            transition: width 0.4s ease;
+        }
+
+        #shop-sidebar {
+            flex: 1; background: var(--glass);
+            backdrop-filter: blur(25px); border-radius: 30px;
+            padding: 20px; border: 1px solid var(--glass-border);
+            display: flex; flex-direction: column; max-height: 80vh;
+        }
+
+        .shop-title { 
+            font-size: 11px; text-transform: uppercase; letter-spacing: 5px;
+            text-align: center; color: var(--soft-pink); margin-bottom: 25px;
+        }
+
+        .shop-tabs {
+            display: flex; gap: 5px; margin-bottom: 20px;
+            background: rgba(255,255,255,0.1); padding: 5px; border-radius: 15px;
+        }
+
+        .tab-btn {
+            flex: 1; background: transparent; border: none; padding: 8px;
+            border-radius: 10px; font-family: 'JetBrains Mono';
+            font-size: 9px; cursor: pointer; color: var(--text);
+            transition: 0.3s; opacity: 0.5;
+        }
+
+        .tab-btn.active { background: rgba(255,255,255,0.2); opacity: 1; color: var(--neon-pink); }
+
+        .upgrade-card {
+            background: rgba(255,255,255,0.04);
+            border-radius: 15px; padding: 12px; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 12px;
+            border: 1px solid transparent; transition: 0.3s;
+        }
+
+        .upgrade-card:hover { border-color: var(--neon-pink); background: rgba(255,255,255,0.08); }
+        .up-name { font-weight: 700; font-size: 11px; display: block; color: #fff; }
+        .up-desc { font-size: 9px; opacity: 0.6; }
+
+        .up-buy-btn {
+            background: var(--neon-pink); border: none;
+            color: white; padding: 6px 12px; border-radius: 8px;
+            font-size: 10px; cursor: pointer; transition: 0.3s;
+            font-family: 'JetBrains Mono'; font-weight: bold;
+        }
+
+        .up-buy-btn:disabled { background: #444; opacity: 0.3; cursor: not-allowed; }
+
+        #game-container {
+            position: relative; width: 100%; height: 400px;
+            background: rgba(0,0,0,0.15); border-radius: 20px;
+            overflow: hidden; border: 1px solid var(--glass-border);
+        }
+
+        #basket { 
+            position: absolute; bottom: 30px; left: 50%; width: 100px; 
+            height: 24px; transform: translateX(-50%); 
+            z-index: 10; transition: width 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+
+        .sprite { position: absolute; width: 42px; height: 42px; z-index: 4; }
+
+        .stat-bar { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        .stat-item label { 
+            display: block; font-family: 'JetBrains Mono'; font-size: 9px; 
+            color: var(--soft-pink); text-transform: uppercase; letter-spacing: 1px;
+        }
+        .stat-item span { font-size: 24px; font-weight: 300; color: #fff; }
+
+        #ending-screen {
+            position: fixed; inset: 0; background: var(--bg-dark);
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 4000; text-align: center; padding: 20px;
+        }
+
+        .heart-float {
+            position: absolute; color: var(--neon-pink); opacity: 0.2;
+            animation: floatUp 10s linear infinite;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(100vh) rotate(0deg); }
+            to { transform: translateY(-10vh) rotate(360deg); }
+        }
+
+        .floating-text {
+            position: absolute;
+            pointer-events: none;
+            font-family: 'JetBrains Mono';
+            font-weight: bold;
+            z-index: 100;
+            animation: floatText 1.5s forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes floatText {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+
+        .event-warning {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 15px 30px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid;
+            border-radius: 15px;
+            font-family: 'JetBrains Mono';
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            z-index: 500;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            animation: warningBlink 0.5s step-end infinite;
+        }
+
+        @keyframes warningBlink {
+            50% { opacity: 0.4; transform: translate(-50%, -50%) scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-menu">
+        <div class="menu-card">
+            <h1 class="os-title">COOL_MINIGAME</h1>
+            <p class="os-subtitle">ETERNAL_FAITH_V.2.6</p>
+            <button class="start-btn" onclick="startLoading()">INITIALIZE GAME</button>
+        </div>
+    </div>
+
+    <div id="loading-screen">
+        <div class="loader-heart">❤</div>
+        <p style="font-family: 'JetBrains Mono'; font-size: 10px; letter-spacing: 2px; margin-bottom: 15px;">SYNCING EMOTIONAL CORE...</p>
+        <div class="loading-bar-container">
+            <div id="loading-fill" class="loading-bar-fill"></div>
+        </div>
+    </div>
+
+    <div class="bg-hearts" id="bg-hearts"></div>
+
+    <div id="game-layout">
+        <div id="main-wrapper">
+            <div class="stat-bar">
+                <div class="stat-item"><label>Affection_Score</label><span id="currency">0</span></div>
+                <div class="stat-item"><label>Love_Level</label><span id="level">1</span><small>/7</small></div>
+                <div class="stat-item"><label>Multiplier</label><span id="combo">1.0</span>x</div>
+            </div>
+
+            <div class="xp-wrapper">
+                <div class="xp-label-row">
+                    <span>Synchronization of Hearts</span>
+                    <span><span id="xp-current">0</span> / <span id="xp-needed">600</span> pts</span>
+                </div>
+                <div class="xp-container">
+                    <div id="xp-fill"></div>
+                </div>
+            </div>
+            
+            <div id="game-container">
+                <div id="cupid" style="position: absolute; display: none; width: 40px; height: 40px; z-index: 9; filter: drop-shadow(0 0 8px var(--soft-pink));">
+                    <svg viewBox="0 0 24 24">
+                        <defs>
+                            <radialGradient id="wingGrad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" style="stop-color:white;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:var(--soft-pink);stop-opacity:1" />
+                            </radialGradient>
+                        </defs>
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.18L12 21.35z" fill="url(#wingGrad)"/>
+                        <path d="M5 8c-2-2-5-1-5 2s3 4 5 2M19 8c2-2 5-1 5 2s-3 4-5 2" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round">
+                            <animate attributeName="d" dur="0.5s" repeatCount="indefinite" values="M5 8c-2-2-5-1-5 2s3 4 5 2M19 8c2-2 5-1 5 2s-3 4-5 2;M5 8c-2-4-5-3-5 0s3 6 5 4M19 8c2-4 5-3 5 0s-3 6-5 4" />
+                        </path>
+                    </svg>
+                </div>
+                <div id="basket">
+                    <svg width="100%" height="100%" viewBox="0 0 100 20" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="roseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:var(--neon-pink);stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:var(--lavender);stop-opacity:0.8" />
+                                <stop offset="100%" style="stop-color:var(--neon-pink);stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <rect x="0" y="5" width="100" height="10" rx="5" fill="url(#roseGrad)" fill-opacity="0.2" />
+                        <rect x="0" y="8" width="100" height="4" rx="2" fill="url(#roseGrad)" />
+                        <circle cx="0" cy="10" r="5" fill="var(--neon-pink)">
+                            <animate attributeName="r" values="5;7;5" dur="1s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="100" cy="10" r="5" fill="var(--neon-pink)">
+                            <animate attributeName="r" values="5;7;5" dur="1s" repeatCount="indefinite" />
+                        </circle>
+                    </svg>
+                </div>
+            </div>
+            <p style="text-align: center; font-family: 'JetBrains Mono'; font-size: 8px; color: var(--soft-pink); margin-top: 15px; opacity: 0.6; letter-spacing: 2px;">
+                CONNECTED TO HER HEART // ALWAYS
+            </p>
+        </div>
+
+        <div id="shop-sidebar">
+            <h2 class="shop-title">Affection // Enhancers</h2>
+            <div class="shop-tabs">
+                <button class="tab-btn active" onclick="switchTab('agility')">Touch</button>
+                <button class="tab-btn" onclick="switchTab('fortune')">Luck</button>
+                <button class="tab-btn" onclick="switchTab('divine')">Soul</button>
+            </div>
+            <div id="upgrades-container"></div>
+        </div>
+    </div>
+
+    <div id="ending-screen">
+        <h1 style="font-size: 3rem; color: var(--neon-pink); margin-bottom: 10px;">Sync 100%</h1>
+        <p style="font-size: 1.2rem; max-width: 500px; line-height: 1.6; opacity: 0.8;">
+            You've collected every heartbeat. My system is now fully synchronized with yours. I love you!
+        </p>
+        <button class="up-buy-btn" style="margin-top: 30px; padding: 15px 40px;" onclick="location.reload()">REPLAY THE LOVE</button>
+    </div>
+
+    <script>
+        // --- UI & STATE ---
+        const state = {
+            currency: 0, xp: 0, level: 1, combo: 1, isGameOver: false, basketX: 0, activeShield: false,
+            currentTab: 'agility',
+            activeEvent: null, 
+            upgrades: {
+                size: { category: 'agility', name: "Warm Embrace", desc: "Wider collection rail", icon: "🌸", level: 0, cost: 50 },
+                magnet: { category: 'agility', name: "Gravity of Love", desc: "Attracts stray hearts", icon: "💖", level: 0, cost: 150 },
+                chrono: { category: 'agility', name: "Sweet Moment", desc: "Slows down time", icon: "🎀", level: 0, cost: 300 },
+                luck: { category: 'fortune', name: "Pure Luck", desc: "More Golden Stars", icon: "✨", level: 0, cost: 100 },
+                crit: { category: 'fortune', name: "Heart Flutter", desc: "Chance for 5x points", icon: "🦋", level: 0, cost: 600 },
+                saver: { category: 'fortune', name: "Second Chance", desc: "Keep combo on miss", icon: "💌", level: 0, cost: 1000 },
+                shield: { category: 'divine', name: "Guardian Angel", desc: "Blocks one mistake", icon: "🛡️", level: 0, cost: 200 },
+                drone: { category: 'divine', name: "Petal Sentry", desc: "Auto-collect drone", icon: "🕊️", level: 0, cost: 500 }
+            }
+        };
+
+        const SVGS = {
+            normal: `<svg viewBox="0 0 24 24"><defs><linearGradient id="heartGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#ff9abf;stop-opacity:1" /><stop offset="100%" style="stop-color:#ff2d75;stop-opacity:1" /></linearGradient></defs><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.18L12 21.35z" fill="url(#heartGrad)"><animate attributeName="transform" attributeType="XML" type="scale" values="1;1.1;1" dur="0.8s" repeatCount="indefinite" /></path></svg>`,
+            gold: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="none" stroke="var(--neon-gold)" stroke-width="0.5" stroke-dasharray="2 2"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="3s" repeatCount="indefinite" /></circle><path d="M12 2l2.4 7.2h7.6l-6.1 4.5 2.3 7.3-6.2-4.5-6.2 4.5 2.3-7.3-6.1-4.5h7.6z" fill="var(--neon-gold)" /></svg>`,
+            bad: `<svg viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2z" fill="none" stroke="var(--hazard)" stroke-width="2" /><path d="M12 17v2M12 9v5" stroke="var(--hazard)" stroke-width="2" stroke-linecap="round" /></svg>`,
+            lily: `<svg viewBox="0 0 64 64" style="filter: drop-shadow(0 0 10px rgba(255,255,255,0.8));">
+                <defs>
+                    <linearGradient id="lilyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#ffffff" />
+                        <stop offset="100%" style="stop-color:#e0ffe0" />
+                    </linearGradient>
+                </defs>
+                <path d="M32 60 C 32 40, 52 35, 52 20 C 52 5, 42 2, 32 15 C 22 2, 12 5, 12 20 C 12 35, 32 40, 32 60" fill="url(#lilyGrad)" stroke="#b0ffb0" stroke-width="1"/>
+                <path d="M32 15 C 38 25, 45 30, 48 22 M32 15 C 26 25, 19 30, 16 22" fill="none" stroke="#a0efa0" stroke-width="0.8" opacity="0.6"/>
+                <circle cx="32" cy="18" r="3" fill="#ffeb3b">
+                    <animate attributeName="r" values="3;3.5;3" dur="2s" repeatCount="indefinite" />
+                </circle>
+                <path d="M32 18 L 32 10 M32 18 L 38 12 M32 18 L 26 12" stroke="#ffd700" stroke-width="1" stroke-linecap="round"/>
+            </svg>`,
+            sunflower: `<svg viewBox="0 0 64 64" style="filter: drop-shadow(0 0 12px var(--sun-yellow));">
+                <defs>
+                    <radialGradient id="sunCenter" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" style="stop-color:#5d4037" />
+                        <stop offset="100%" style="stop-color:#3e2723" />
+                    </radialGradient>
+                </defs>
+                <g id="petals">
+                    ${Array.from({length: 12}).map((_, i) => `
+                        <path d="M32 32 Q 32 10, 40 5 Q 48 10, 32 32" fill="#ffca28" stroke="#ff8f00" stroke-width="0.5" transform="rotate(${i * 30} 32 32)"/>
+                        <path d="M32 32 Q 32 15, 36 10 Q 40 15, 32 32" fill="#ffeb3b" transform="rotate(${i * 30 + 15} 32 32) opacity(0.8)"/>
+                    `).join('')}
+                </g>
+                <circle cx="32" cy="32" r="9" fill="url(#sunCenter)" stroke="#2b1a13" stroke-width="1"/>
+                <circle cx="32" cy="32" r="6" fill="none" stroke="#8d6e63" stroke-width="1" stroke-dasharray="1 2"/>
+            </svg>`
+        };
+
+        function triggerRandomEvent() {
+            if (state.isGameOver || state.activeEvent) return;
+            const events = [
+                { id: 'floral_bloom', name: "🌻 FLORAL BLOOM 🌻", color: "var(--sun-yellow)", duration: 9000 },
+                { id: 'star_shower', name: "✨ STAR SHOWER ✨", color: "var(--neon-gold)", duration: 6000 },
+                { id: 'chaos', name: "⚠️ CHAOS LINK ⚠️", color: "var(--hazard)", duration: 5000 }
+            ];
+            const event = events[Math.floor(Math.random() * events.length)];
+            const warnEl = document.createElement('div');
+            warnEl.className = 'event-warning';
+            warnEl.style.color = event.color;
+            warnEl.style.borderColor = event.color;
+            warnEl.innerHTML = `!! INCOMING !!<br>${event.name}`;
+            document.getElementById('game-container').appendChild(warnEl);
+
+            setTimeout(() => {
+                warnEl.remove();
+                state.activeEvent = event.id;
+                showFloatingText(window.innerWidth/2 - 100, 150, `>> START: ${event.name} <<`, event.color);
+                setTimeout(() => {
+                    state.activeEvent = null;
+                    setTimeout(triggerRandomEvent, 8000 + Math.random() * 7000);
+                }, event.duration);
+            }, 4000); 
+        }
+
+        function startLoading() {
+            document.getElementById('start-menu').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('start-menu').style.display = 'none';
+                const loadingScreen = document.getElementById('loading-screen');
+                loadingScreen.style.display = 'flex';
+                let progress = 0;
+                const fill = document.getElementById('loading-fill');
+                const interval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress > 100) progress = 100;
+                    fill.style.width = progress + '%';
+                    if (progress === 100) {
+                        clearInterval(interval);
+                        setTimeout(startGame, 500);
+                    }
+                }, 200);
+            }, 500);
+        }
+
+        function startGame() {
+            document.getElementById('loading-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('game-layout').style.opacity = '1';
+                createHeart();
+                setTimeout(triggerRandomEvent, 3000);
+            }, 500);
+        }
+
+        function switchTab(tab) {
+            state.currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                const onclickAttr = b.getAttribute('onclick');
+                b.classList.toggle('active', onclickAttr && onclickAttr.includes(tab));
+            });
+            renderShop();
+        }
+
+        function renderShop() {
+            const container = document.getElementById('upgrades-container');
+            container.innerHTML = '';
+            for (let id in state.upgrades) {
+                const up = state.upgrades[id];
+                if (up.category !== state.currentTab) continue;
+                const card = document.createElement('div');
+                card.className = 'upgrade-card';
+                card.innerHTML = `<div class="up-icon" style="font-size: 20px">${up.icon}</div>
+                    <div style="flex:1"><span class="up-name">${up.name}</span><span class="up-desc">${up.desc}</span></div>
+                    <button class="up-buy-btn" ${state.currency < up.cost ? 'disabled' : ''} onclick="buyUpgrade('${id}')">${up.cost}</button>`;
+                container.appendChild(card);
+            }
+        }
+
+        function buyUpgrade(id) {
+            const up = state.upgrades[id];
+            if (state.currency >= up.cost) {
+                state.currency -= up.cost;
+                up.level++;
+                up.cost = Math.floor(up.cost * 1.8);
+                if (id === 'size') document.getElementById('basket').style.width = (100 + (up.level * 30)) + 'px';
+                if (id === 'shield') state.activeShield = true;
+                if (id === 'drone') document.getElementById('cupid').style.display = 'block';
+                updateUI(); renderShop();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('currency').innerText = Math.floor(state.currency);
+            document.getElementById('level').innerText = state.level;
+            document.getElementById('combo').innerText = state.combo.toFixed(1);
+            const targetXP = state.level * 600;
+            document.getElementById('xp-current').innerText = Math.floor(state.xp);
+            document.getElementById('xp-needed').innerText = targetXP;
+            document.getElementById('xp-fill').style.width = Math.min(100, (state.xp / targetXP) * 100) + '%';
+        }
+
+        function handleInput(clientX) {
+            if (state.isGameOver) return;
+            const container = document.getElementById('game-container');
+            const rect = container.getBoundingClientRect();
+            state.basketX = Math.max(50, Math.min(rect.width - 50, clientX - rect.left));
+            document.getElementById('basket').style.left = state.basketX + 'px';
+            if (state.upgrades.drone.level > 0) {
+                const cupid = document.getElementById('cupid');
+                cupid.style.left = (state.basketX + Math.sin(Date.now()*0.005)*80) + 'px';
+                cupid.style.top = (320 + Math.cos(Date.now()*0.005)*30) + 'px';
+            }
+        }
+
+        window.addEventListener('mousemove', e => handleInput(e.clientX));
+        window.addEventListener('touchmove', e => { handleInput(e.touches[0].clientX); e.preventDefault(); }, {passive:false});
+
+        function showFloatingText(x, y, text, color) {
+            const t = document.createElement('div');
+            t.className = 'floating-text';
+            t.style.left = x + 'px';
+            t.style.top = y + 'px';
+            t.style.color = color;
+            t.innerText = text;
+            document.getElementById('game-container').appendChild(t);
+            setTimeout(() => t.remove(), 1500);
+        }
+
+        function createHeart() {
+            if (state.isGameOver) return;
+            const container = document.getElementById('game-container');
+            const el = document.createElement('div');
+            el.className = 'sprite';
+            const r = Math.random();
+            let type = 'normal';
+            
+            if (state.activeEvent === 'floral_bloom') {
+                if (r < 0.20) type = 'lily'; 
+                else if (r < 0.45) type = 'sunflower'; 
+                else if (r < 0.50) type = 'bad';
+                else type = 'normal';
+            } else if (state.activeEvent === 'star_shower') {
+                if (r < 0.40) type = 'gold'; 
+                else type = 'normal';
+            } else {
+                if (r < 0.03) type = 'lily';
+                else if (r < 0.06) type = 'sunflower';
+                else if (r < (state.activeEvent === 'chaos' ? 0.25 : 0.11)) type = 'bad';
+                else if (r < 0.20 + (state.upgrades.luck.level*0.07)) type = 'gold';
+            }
+
+            el.innerHTML = SVGS[type];
+            container.appendChild(el);
+
+            let x = Math.random() * (container.offsetWidth - 40) + 20;
+            let y = -50;
+            let speed = (2.5 + state.level * 0.4) * (1 - state.upgrades.chrono.level * 0.1);
+            if (state.activeEvent === 'chaos') speed *= 1.5; 
+            if (type === 'lily' || type === 'sunflower') speed *= 0.8;
+
+            function fall() {
+                if (state.isGameOver) { el.remove(); return; }
+                if (type === 'lily' || type === 'sunflower') x += Math.sin(y/30) * 1.5;
+                if (state.upgrades.magnet.level > 0 && type !== 'bad' && y > 100) {
+                    x += (state.basketX - x) * (state.upgrades.magnet.level * 0.04);
+                }
+                y += speed;
+                el.style.transform = `translate(${x}px, ${y}px)`;
+                const b = document.getElementById('basket').getBoundingClientRect();
+                const h = el.getBoundingClientRect();
+                const c = document.getElementById('cupid').getBoundingClientRect();
+                const caught = (h.bottom >= b.top && h.right >= b.left && h.left <= b.right && h.top <= b.bottom) ||
+                               (state.upgrades.drone.level > 0 && h.bottom >= c.top && h.right >= c.left && h.left <= c.right && h.top <= c.bottom);
+
+                if (caught) {
+                    if (type === 'bad') {
+                        if (state.activeShield) { state.activeShield = false; showFloatingText(x, y, "SHIELD BROKEN", "#fff"); }
+                        else { state.combo = 1; state.currency = Math.max(0, state.currency - 50); }
+                    } else if (type === 'lily') {
+                        state.combo += 1.0; state.currency += 500; state.xp += 500;
+                        showFloatingText(x, y, "LILLIES! +500", "#90ee90");
+                    } else if (type === 'sunflower') {
+                        state.combo += 1.5; state.currency += 300; state.xp += 300;
+                        showFloatingText(x, y, "SUNNY SMILE! +300", "var(--sun-yellow)");
+                    } else {
+                        state.combo += 0.1;
+                        let val = (type === 'gold' ? 100 : 20);
+                        if (Math.random() < state.upgrades.crit.level * 0.1) { val *= 5; showFloatingText(x, y, "CRITICAL LOVE!", "var(--neon-gold)"); }
+                        state.currency += val * state.combo; state.xp += val;
+                    }
+
+                    if (state.xp >= state.level * 600) {
+                        state.xp = 0; state.level++;
+                        if (state.level > 7) { state.isGameOver = true; document.getElementById('ending-screen').style.display='flex'; }
+                    }
+                    updateUI(); renderShop(); el.remove();
+                } else if (y > 500) {
+                    if (type !== 'bad' && type !== 'lily' && type !== 'sunflower' && Math.random() > state.upgrades.saver.level * 0.2) state.combo = 1;
+                    updateUI(); el.remove();
+                } else { requestAnimationFrame(fall); }
+            }
+            fall();
+            let spawnDelay = Math.max(300, 1000 - (state.level * 100));
+            if (state.activeEvent) spawnDelay *= 0.6;
+            setTimeout(createHeart, spawnDelay);
+        }
+
+        const bg = document.getElementById('bg-hearts');
+        for(let i=0; i<15; i++) {
+            const h = document.createElement('div');
+            h.className = 'heart-float'; h.innerHTML = '❤';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            h.style.animationDelay = (Math.random() * 10) + 's';
+            bg.appendChild(h);
+        }
+
+        renderShop();
+        updateUI();
+    </script>
+</body>
+</html>
